@@ -1,6 +1,6 @@
 /* sw.js — membuat aplikasi terbuka cepat dan tetap tampil saat sinyal buruk.
    Data (database) TIDAK disimpan di sini; hanya tampilan aplikasi. */
-const C = 'rb-v11';
+const C = 'rb-v12';
 const A = ['./', 'index.html', 'app.css', 'app.js', 'db.js', 'firebase-config.js', 'manifest.json', 'icons/icon-192.png', 'icons/logo.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
