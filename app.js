@@ -140,9 +140,28 @@ if(tab=='koreksi'){const man=S.tasks.filter(t=>t.n>t.npg),pc=t=>S.results.filter
 b=`<div class="card"><h2 style="margin-left:0">Koreksi jawaban</h2><p class="mu" style="margin-bottom:10px">Pilih tugas terlebih dahulu agar jawaban tidak tercampur dengan tugas lain. Pilihan ganda dinilai otomatis; isian singkat dan uraian dinilai di sini.</p><select onchange="ktid=this.value;guru(1)"><option value="">Pilih tugas…</option>${man.map(t=>`<option value="${t.id}" ${t.id==ktid?'selected':''}>${esc(t.judul)}${t.mapel?' · '+esc(t.mapel):''} (${pc(t)} perlu koreksi)</option>`).join('')}</select>`+(sl?`<div class="mu" style="margin:4px 0 6px;font-weight:600">Perlu dikoreksi (${pd.length})</div>`+(pd.map(r=>`<div class="li"><div><b>${esc(nm(r.sid))}</b><div class="mu">PG ${r.benar}/${r.total}</div></div><button class="btn s" onclick="kor('${r.sid}','${r.tid}')">Koreksi</button></div>`).join('')||'<p class="mu">Semua jawaban pada tugas ini sudah dikoreksi 🎉</p>')+(dd.length?`<div class="mu" style="margin:14px 0 6px;font-weight:600">Sudah dikoreksi (${dd.length})</div>`+dd.map(r=>`<div class="li"><div><b>${esc(nm(r.sid))}</b><div class="mu">Nilai ${r.skor}</div></div><button class="btn g s" onclick="kor('${r.sid}','${r.tid}')">Ubah</button></div>`).join(''):''):'<p class="mu" style="margin-top:4px">Belum ada tugas dipilih.</p>')+'</div>'}
 if(tab=='rekap'){const rm=['all',...MS()].includes(rmp)?rmp:'all';b=`<div class="rekap-toolbar"><button class="btn s" onclick="cetak()">🖨 Pusat Cetak</button><button class="btn r s" onclick="resetAll()">Reset semua tugas</button></div><div class="rekap-filter"><label class="mu" for="mapelRekap">Mata pelajaran</label><select id="mapelRekap" onchange="rmp=this.value;guru(1,true)"><option value="all" ${rm=='all'?'selected':''}>Semua Mapel</option>${MS().map(m=>`<option value="${esc(m)}" ${rm==m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>${rm!='all'&&!S.tasks.some(t=>mt(t)==rm)?'<p class="mu" style="margin-bottom:10px">Belum ada tugas pada mata pelajaran ini.</p>':''}<div class="tw"><table>${rtbl(rm,1)}</table></div>`}
 const TB=(k,i,l,bd)=>`<button class="tl ${tab==k?'d':''}" style="aspect-ratio:auto;padding:14px 4px" onclick="openGuruMenu('${k}')">${ic(i)}${l}${bd?`<span class="bd">${bd}</span>`:''}</button>`;
+const activeTaskDesktop=act.slice(0,4).map(t=>{
+const submitted=S.results.filter(r=>r.tid==t.id).length,progress=n?Math.min(100,Math.round(submitted/n*100)):0;
+return`<button class="gd-task" onclick="openGuruMenu('tugas')"><span class="gd-task-main"><b>${esc(t.judul)}</b><small>${esc(t.mapel||'Tanpa mapel')} · ${submitted}/${n} siswa</small></span><span class="gd-task-progress"><i style="width:${progress}%"></i></span><strong>${progress}%</strong></button>`;
+}).join('')||'<div class="gd-empty"><span>Belum ada tugas aktif</span><small>Buat atau aktifkan tugas dari menu Kelola Tugas.</small></div>';
+const desktopGuruHome=`
+<section class="gd-home" aria-label="Ringkasan dasbor guru">
+  <div class="gd-heading"><div><small>Ringkasan hari ini</small><h2>Aktivitas Kelas</h2></div><button class="gd-link" onclick="openGuruMenu('tugas')">Kelola tugas →</button></div>
+  <div class="gd-layout">
+    <div class="gd-stats">
+      <button class="gd-stat" onclick="openGuruMenu('siswa')"><span class="gd-stat-icon">👥</span><span><small>Jumlah Siswa</small><b>${n}</b></span></button>
+      <button class="gd-stat" onclick="openGuruMenu('tugas')"><span class="gd-stat-icon">📋</span><span><small>Tugas Aktif</small><b>${act.length}</b></span></button>
+      <button class="gd-stat" onclick="openGuruMenu('koreksi')"><span class="gd-stat-icon">✍️</span><span><small>Perlu Koreksi</small><b>${kc}</b></span></button>
+    </div>
+    <div class="gd-active">
+      <div class="gd-active-title"><h3>Tugas Aktif</h3><span>${act.length} tugas</span></div>
+      <div class="gd-task-list">${activeTaskDesktop}</div>
+    </div>
+  </div>
+</section>`;
 go(`<div class="hd"><div class="row"><div class="row" style="gap:12px"><div class="av im"><img src="icons/logo.png" alt=""></div><div><h1>${esc(g.nama||'Bapak/Ibu Guru')}</h1><small>${g.nip?'NIP '+esc(g.nip):'NIP belum diisi'} · ${esc(g.jabatan||'Jabatan belum diisi')}</small><br><small style="opacity:.65">Dashboard Ruang Belajar Kelas V SDN Pengkol</small></div></div><div class="sp" style="flex-wrap:nowrap"><button class="btn g s" onclick="reloadG()" title="Muat ulang data">⟳</button><button class="btn g s" onclick="askOut('guru')">Keluar</button></div></div></div>
 <div class="main"><div class="pc" style="margin-bottom:22px">${donut(p,112)}<div style="flex:1"><h3 style="font-size:17px">Progres Tugas Hari Ini</h3>${rows}</div></div>
-<h2>Menu Guru</h2><div class="mn c6" style="margin-bottom:18px">${TB('siswa','usr','Database<br>Siswa')}${TB('tugas','doc','Kelola<br>Tugas')}${TB('koreksi','clip','Koreksi<br>Jawaban',kc)}${TB('rekap','fold','Rekap<br>Nilai')}${TB('identitas','idc','Identitas<br>Guru')}<button class="tl" style="aspect-ratio:auto;padding:14px 4px" onclick="cetak()">${ic('grid')}Pusat<br>Cetak</button></div>${overlay?'':b}</div>`,true,na)
+<h2>Menu Guru</h2><div class="mn c6" style="margin-bottom:18px">${TB('siswa','usr','Database<br>Siswa')}${TB('tugas','doc','Kelola<br>Tugas')}${TB('koreksi','clip','Koreksi<br>Jawaban',kc)}${TB('rekap','fold','Rekap<br>Nilai')}${TB('identitas','idc','Identitas<br>Guru')}<button class="tl" style="aspect-ratio:auto;padding:14px 4px" onclick="cetak()">${ic('grid')}Pusat<br>Cetak</button></div>${desktopGuruHome}${overlay?'':b}</div>`,true,na)
 if(overlay){document.querySelector('.sh')?.remove();const titles={siswa:'Database Siswa',tugas:'Kelola Tugas',koreksi:'Koreksi Jawaban',rekap:'Rekap Nilai',identitas:'Identitas Guru'};sheet(titles[tab]||'Menu Guru',b)}
 }
 function openGuruMenu(k){tab=k;ed=null;guru(1,true)}
