@@ -67,7 +67,7 @@ const DB = (() => {
     const seed = () => {
       const id = () => Math.random().toString(36).slice(2, 9);
       const T = { students: {}, tasks: {}, tasksoal: {}, active: {}, activesoal: {}, hasil: {}, jawaban: {}, guru: {}, gpw: 'guru123' };
-      ['Ahmad Fauzi', 'Bunga Lestari', 'Citra Dewi', 'Dimas Pratama'].forEach(n => { const i = id(); T.students[i] = { id: i, nama: n }; });
+      ['Ahmad Fauzi', 'Bunga Lestari', 'Citra Dewi', 'Dimas Pratama'].forEach(n => { const i = id(); T.students[i] = { id: i, nama: n, pw: 'siswa123' }; });
       const mk = () => [
         { judul: 'Daur Air', mapel: 'IPAS', durasi: 10, soal: [
           { q: 'Penguapan air laut disebabkan oleh…', o: ['Angin', 'Panas matahari', 'Bulan', 'Awan'], k: 1 },
@@ -170,6 +170,10 @@ const DB = (() => {
       await asSiswa();
       const [a, b] = await Promise.all([st.get('students'), st.get('active')]);
       return { students: list(a).sort(byNama), tasks: list(b).map(fixMeta).sort(byTs), results: [], guru: {} };
+    },
+    async siswaLogin(sid, pass) {
+      const s = await st.get('students/' + sid);
+      return !!s && String(s.pw || '') === String(pass);
     },
     async tasksAktif()      { return list(await st.get('active')).map(fixMeta).sort(byTs); },
     async hasilSiswa(sid)   { return list(await st.get('hasil/' + sid)).map(ringkas); },
