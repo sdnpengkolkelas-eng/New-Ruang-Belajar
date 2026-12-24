@@ -225,7 +225,7 @@ const DB = (() => {
       if (legT.length || legH.length) { try { migrated = await migrasi(legT, legH); } catch (e) { console.warn('Migrasi gagal', e); } }
       return {
         students: list(a).sort(byNama), tasks: rawT.map(fixMeta).sort(byTs), results: rawH.map(ringkas), migrated,
-        guru: { nama: '', nip: '', jabatan: '', ...(d || {}) }
+        guru: { nama: '', nip: '', jabatan: '', tahunPelajaran: '', namaKelas: '', namaSekolah: '', ...(d || {}) }
       };
     },
     async soalGuru(id, segar) {                // isi soal satu tugas (diunduh saat diperlukan)
