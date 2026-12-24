@@ -4,6 +4,14 @@ body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--t
 #app{max-width:1000px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:20px}
 .wide #app{max-width:1100px}.full #app{max-width:none}.nb #app{animation:none}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes route-spin{to{transform:rotate(360deg)}}
+@keyframes route-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+.route-transition{position:fixed!important;inset:0!important;z-index:2147483647!important;background:rgba(238,243,252,.98)!important;display:grid!important;place-items:center!important;padding:24px!important;text-align:center!important;backdrop-filter:blur(8px)}
+.route-transition-card{display:flex;flex-direction:column;align-items:center;gap:10px}
+.route-transition-card h2{margin:8px 0 0;font-size:24px}.route-transition-card p{color:var(--mu);font-size:14px}
+.route-spinner{width:64px;height:64px;border-radius:50%;border:7px solid #b9e8ca;border-top-color:#16a34a!important;border-right-color:#22c55e!important;animation:route-spin .7s linear infinite;box-shadow:0 0 0 5px rgba(34,197,94,.12),0 8px 22px rgba(22,163,74,.25)}
+.route-welcome{animation:route-pop .45s ease both}.route-welcome small{color:var(--g);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.route-welcome-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font-size:38px;font-weight:700;box-shadow:0 10px 24px rgba(34,197,94,.3)}
 .ic{width:44px;height:44px;display:block}
 .hd{background:linear-gradient(135deg,#2b4a84,#3a74c4 55%,#4aa2f2);padding:calc(env(safe-area-inset-top,0px) + 22px) 18px 120px;border-radius:0 0 46px 46px;color:#fff}
 .hd h1{font-size:23px;font-weight:700;line-height:1.2}.hd small{font-size:13px;font-weight:400;opacity:.85}
