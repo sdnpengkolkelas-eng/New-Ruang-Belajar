@@ -1,6 +1,6 @@
 /* sw.js — membuat aplikasi terbuka cepat dan tetap tampil saat sinyal buruk.
    Data (database) TIDAK disimpan di sini; hanya tampilan aplikasi. */
-const C = 'rb-v15';
+const C = 'rb-v16';
 const A = ['./', 'index.html', 'app.css', 'app.js', 'db.js', 'firebase-config.js', 'manifest.json', 'icons/icon-192.png', 'icons/logo.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
@@ -14,5 +14,5 @@ self.addEventListener('fetch', e => {
   const simpan = x => { if (x.ok || x.type === 'opaque') { const y = x.clone(); caches.open(C).then(c => c.put(r, y)); } return x; };
   const ikon = same && /\/icons\//.test(u.pathname);
   if (cdn || ikon) { e.respondWith(caches.match(r).then(h => h || fetch(r).then(simpan))); return; } // pustaka & ikon: cache dulu
-  e.respondWith(fetch(r).then(simpan).catch(() => caches.match(r).then(h => h || caches.match('index.html')))); // aplikasi: terbaru dulu
+  e.respondWith(fetch(r, { cache: 'no-store' }).then(simpan).catch(() => caches.match(r).then(h => h || caches.match('index.html')))); // aplikasi: terbaru dulu
 });

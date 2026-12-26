@@ -41,7 +41,23 @@ const mt=t=>t.mapel||'Lainnya',mpOf=id=>{const t=S.tasks.find(x=>x.id==id);retur
 const eye=(id,ph,kd)=>`<div class="fld">${ic('lock')}<input class="pe" id="${id}" type="password" placeholder="${ph}" ${kd?`onkeydown="${kd}"`:''}><button type="button" class="eye" onclick="tgp(this)" aria-label="Lihat atau sembunyikan password">${ic('eye')}</button></div>`;
 const tgp=b=>{const i=b.parentNode.querySelector('input'),h=i.type=='password';i.type=h?'text':'password';b.innerHTML=ic(h?'eyeoff':'eye')};
 function popup(icn,t,m,ok,fn){const d=document.createElement('div');d.className='mdl';d.innerHTML=`<div role="dialog" aria-modal="true"><div class="mi">${ic(icn)}</div><h3>${t}</h3><p class="mu">${m}</p><div class="row"><button class="btn g" data-x>Batal</button><button class="btn" data-y>${ok}</button></div></div>`;d.onclick=e=>{if(e.target==d)d.remove()};d.querySelector('[data-x]').onclick=()=>d.remove();d.querySelector('[data-y]').onclick=()=>{d.remove();fn()};document.body.append(d)}
-const askOut=r=>popup('out','Keluar dari aplikasi?',r=='guru'?'Kamu akan keluar dari dasbor guru dan kembali ke halaman masuk.':'Kamu akan keluar dan kembali ke halaman masuk.','Ya, Keluar',()=>r=='guru'?out():login('siswa'));
+function askOut(r){
+const d=document.createElement('div');d.className='mdl';
+const message=r==='login'?'Keluar akan kembali ke layar awal.':'Keluar akun akan kembali ke halaman masuk.';
+d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="exit-title"><div class="mi">${ic('out')}</div><h3 id="exit-title">Keluar atau tutup aplikasi?</h3><p class="mu">${message} Tutup aplikasi akan mencoba menutup jendela ini.</p><div class="exit-actions"><div class="row"><button class="btn r" data-logout>Keluar akun</button><button class="btn" data-close>Tutup aplikasi</button></div><button class="btn g" data-cancel>Batal</button></div></div>`;
+const dismiss=()=>d.remove();
+d.onclick=e=>{if(e.target===d)dismiss()};
+d.querySelector('[data-cancel]').onclick=dismiss;
+d.querySelector('[data-logout]').onclick=()=>{dismiss();if(r==='login')loginOut();else if(r==='guru')out();else login('siswa')};
+d.querySelector('[data-close]').onclick=()=>{dismiss();closeApplication()};
+document.body.append(d);
+d.querySelector('[data-cancel]').focus();
+}
+function closeApplication(){
+let blocked=false;
+try{window.close()}catch(e){blocked=true}
+setTimeout(()=>{if(blocked||!window.closed)popup('out','Tutup aplikasi secara manual','Browser tidak mengizinkan aplikasi menutup jendela otomatis. Silakan tutup tab atau jendela browser ini.','Mengerti',()=>{})},150);
+}
 /* ---------- Pembuka & login ---------- */
 function splash(){const i=appIdentity();return Promise.resolve(go(`<div class="spl"><div class="spt">${fi('cup','left:14%;top:18%',0)}${fi('doc','right:15%;top:14%',.7)}${fi('cal','left:11%;bottom:16%',1.4)}${fi('chat','right:12%;bottom:20%',2)}${LG()}</div>
 <div class="spb"><h1>Ruang Belajar</h1><p>${esc(i.namaSekolah)} · ${esc(i.namaKelas)} · ${esc(i.tahunPelajaran)}</p><div class="lb swipe" id="swipeStart" role="button" tabindex="0" aria-label="Geser untuk mulai belajar"><span>Geser untuk Mulai Belajar</span><i id="swipeKnob">${ic('arr','style="width:28px;height:28px"')}</i></div><button id="inst" class="btn g" style="display:${window.ip?'block':'none'};margin:16px auto 0" onclick="instal()">📲 Pasang aplikasi di HP</button></div></div>`,0,0,1)).then(setupSwipe)}
@@ -62,12 +78,12 @@ let lgm='siswa';
 function lform(){if(lgm=='guru')return`<h2 style="margin-left:0">Masuk guru</h2><p class="mu" style="margin-bottom:16px">Masukkan ${DB.live?'email dan ':''}kata sandi untuk mengelola kelas.</p>${DB.live?`<div class="fld">${ic('me')}<input id="em" type="email" autocomplete="username" placeholder="Email guru" value="${esc(localStorage.getItem('rb_em')||'')}"></div>`:''}${eye('pw','Kata sandi guru',"if(event.key=='Enter')guruIn()")}<button class="btn login-submit w" onclick="guruIn()">Masuk Dasbor Guru</button>`;
 const st=[...S.students].sort((a,b)=>a.nama.localeCompare(b.nama)),sv=localStorage.getItem('rb_sid');return`<h2 style="margin-left:0">Halo, siapa kamu?</h2><p class="mu" style="margin-bottom:16px">Pilih namamu dan masukkan password dari guru.</p><div class="fld">${ic('me')}<select id="sel"><option value="">Pilih namamu…</option>${st.map(s=>`<option value="${s.id}" ${s.id==sv?'selected':''}>${esc(s.nama)}</option>`).join('')}</select></div>${eye('spw','Password siswa',"if(event.key=='Enter')siswaIn()")}<button class="btn login-submit w" onclick="siswaIn()">Masuk &amp; Belajar</button>`}
 function login(m){clearInterval(timer);cbt=null;if(m)lgm=m;const i=appIdentity();go(`<div class="lg"><div class="lgl">${fi('cup','left:8%;top:14%',0)}${fi('doc','right:9%;top:12%',.8)}${fi('cal','left:7%;bottom:26%',1.5)}${fi('chat','right:8%;bottom:24%',2.2)}${LG()}<h1>Ruang Belajar</h1><p>${esc(i.namaSekolah)} · ${esc(i.namaKelas)} · ${esc(i.tahunPelajaran)}</p></div>
-<div class="lgr"><div class="card lgc"><div class="seg ${lgm=='guru'?'g':''}"><button class="${lgm=='siswa'?'on':''}" onclick="lsw('siswa')">Siswa</button><button class="${lgm=='guru'?'on':''}" onclick="lsw('guru')">Guru</button></div><div id="lf">${lform()}</div><div class="login-divider"><span>atau</span></div><button class="login-out w" onclick="loginOut()">${ic('out')}<span>Keluar / Logout</span></button></div><p class="mu" style="text-align:center;margin-top:14px">© ${esc(i.namaSekolah)}</p></div></div>`,0,0,1)}
+<div class="lgr"><div class="card lgc"><div class="seg ${lgm=='guru'?'g':''}"><button class="${lgm=='siswa'?'on':''}" onclick="lsw('siswa')">Siswa</button><button class="${lgm=='guru'?'on':''}" onclick="lsw('guru')">Guru</button></div><div id="lf">${lform()}</div><div class="login-divider"><span>atau</span></div><button class="login-out w" onclick="askOut('login')">${ic('out')}<span>Keluar / Logout</span></button></div><p class="mu" style="text-align:center;margin-top:14px">© ${esc(i.namaSekolah)}</p></div></div>`,0,0,1)}
 function lsw(m){lgm=m;const e=$('.seg');e.classList.toggle('g',m=='guru');[...e.children].forEach((b,i)=>b.classList.toggle('on',(i==1)==(m=='guru')));$('#lf').innerHTML=lform()}
-async function loginOut(){await DB.logout();me=null;try{localStorage.removeItem('rb_sid')}catch(e){}splash()}
+async function loginOut(){try{await DB.logout()}catch(e){return toast('Gagal keluar. Coba lagi.')}me=null;try{localStorage.removeItem('rb_sid')}catch(e){}splash()}
 async function siswaIn(){const v=$('#sel')?.value||'',p=$('#spw')?.value||'';if(!v)return toast('Pilih namamu dulu');if(!p)return toast('Masukkan password siswa');if(!await DB.siswaLogin(v,p))return toast('Nama atau password siswa salah');try{const[r,t]=await Promise.all([DB.hasilSiswa(v),DB.tasksAktif()]);S.results=r;S.tasks=t}catch(e){return toast('Gagal memuat data. Periksa koneksi.')}localStorage.setItem('rb_sid',v);me=v;DB.flush();const s=S.students.find(x=>x.id==v);routeTransition(s?s.nama:'Siswa', 'halaman belajar', home)}
 async function guruIn(){const p=$('#pw').value,em=$('#em')?.value.trim()||'';if(!p||(DB.live&&!em))return toast(DB.live?'Isi email dan kata sandi':'Isi kata sandi');const r=await DB.guruLogin(em,p);if(r!==true)return toast(r=='bukan-guru'?'Akun ini bukan akun guru':'Email atau kata sandi salah');if(em)localStorage.setItem('rb_em',em);try{await loadGuru()}catch(e){return toast('Gagal memuat data guru')}tab='';ed=null;const g=S.guru||{};routeTransition(g.nama||'Bapak/Ibu Guru','dasbor guru',()=>{guru();const o=oldAct();if(o.length)setTimeout(()=>toast(o.length+' tugas aktif sudah lebih dari 7 hari (menu Kelola Tugas)'),1200)})}
-async function out(){await DB.logout();me=null;await load();login('siswa')}
+async function out(){try{await DB.logout()}catch(e){return toast('Gagal keluar. Coba lagi.')}me=null;await load();login('siswa')}
 /* ---------- Siswa ---------- */
 function tl(a){return a.map(t=>{const r=res(me,t.id);return`<div class="li"><div><b>${esc(t.judul)}</b><div class="mu">${t.mapel?esc(t.mapel)+' · ':''}${t.n} soal · ${t.durasi} menit</div></div>${r?`<span class="mu">${r.status=='koreksi'?'Menunggu koreksi':'Selesai · '+r.skor}</span>`:`<button class="btn s" onclick="document.querySelector('.sh').remove();start('${t.id}')">Kerjakan</button>`}</div>`}).join('')||'<p class="mu">Tidak ada tugas.</p>'}
 function home(){clearInterval(timer);cbt=null;const s=S.students.find(x=>x.id==me);if(!s)return login();const act=S.tasks.filter(t=>t.aktif),fin=t=>res(me,t.id)?.status=='selesai',done=act.filter(fin).length,sub=act.filter(t=>!res(me,t.id)).length,unf=act.length-done,wait=unf-sub,p=act.length?Math.round(done/act.length*100):0;
@@ -215,11 +231,43 @@ function xls(m='all'){if(noT(m))return toast('Belum ada tugas pada mapel ini');d
 function prn(m='all'){if(noT(m))return toast('Belum ada tugas pada mapel ini');const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);const d=f.contentWindow.document;d.open();d.write(`<html><head><meta charset="utf-8"><title>Rekap Nilai ${esc(fnm(m))}</title><style>body{font-family:Arial,sans-serif;padding:16px}table{border-collapse:collapse;font-size:12px;width:100%}th,td{border:1px solid #555;padding:5px 8px;text-align:center}td:first-child{text-align:left}th{background:#e8eefc}h3{margin:14px 0 6px}</style></head><body>${rdoc(m)}</body></html>`);d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},300)}
 /* ---------- PWA & sinkronisasi ---------- */
 const instal=async()=>{const e=window.ip;if(!e)return;e.prompt();await e.userChoice;window.ip=null;$('#inst')&&($('#inst').style.display='none')};
+const APP_VERSION_KEY='rb_app_version';
+let appUpdateCheck=null,lastAppUpdateCheck=0;
+async function deployedAppVersion(){
+const files=['index.html','app.js','app.css','db.js','firebase-config.js','manifest.json','sw.js'];
+const source=(await Promise.all(files.map(async file=>{
+const response=await fetch(new URL(file,location.href),{cache:'no-store'});
+if(!response.ok)throw new Error(`Gagal memeriksa ${file}: ${response.status}`);
+return`${file}\n${await response.text()}`;
+}))).join('\n');
+if(window.crypto&&window.crypto.subtle){
+const digest=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+}
+let hash=2166136261;
+for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);
+return(hash>>>0).toString(16);
+}
+function checkAppUpdate(){
+if(!navigator.onLine||Date.now()-lastAppUpdateCheck<60000||appUpdateCheck)return appUpdateCheck;
+lastAppUpdateCheck=Date.now();
+appUpdateCheck=(async()=>{
+try{const registration=await navigator.serviceWorker?.getRegistration();if(registration)await registration.update()}catch(e){console.warn('Pemeriksaan service worker gagal.',e)}
+try{
+const version=await deployedAppVersion(),current=localStorage.getItem(APP_VERSION_KEY);
+if(!current){localStorage.setItem(APP_VERSION_KEY,version);return}
+if(version===current||$('.mdl'))return;
+popup('cup','Pembaruan aplikasi tersedia','Versi terbaru sudah siap. Tekan tombol untuk memuat perubahan.','Perbarui sekarang',()=>{localStorage.setItem(APP_VERSION_KEY,version);location.reload()});
+}catch(e){console.warn('Pemeriksaan pembaruan aplikasi gagal.',e)}
+})().finally(()=>{appUpdateCheck=null});
+return appUpdateCheck;
+}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.ip=e;const b=$('#inst');if(b)b.style.display='block'});
-addEventListener('online',()=>DB.flush());
+addEventListener('online',()=>{DB.flush();checkAppUpdate()});
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||cbt||ed||$('.sh')||$('.mdl'))return;try{
+ checkAppUpdate();
  if(me&&$('.nav')){const[r,t]=await Promise.all([DB.hasilSiswa(me),DB.tasksAktif()]);S.results=r;S.tasks=t;home()}
  else if(DB.isGuru()&&$('.mn.c6')&&tab!='identitas'&&Date.now()-lastG>3e5){await loadGuru();guru(1)}}catch(e){}});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{localStorage.removeItem('rb_draft')}catch(e){}
-load().then(splash).then(()=>DB.flush());
+load().then(splash).then(()=>{DB.flush();checkAppUpdate()});
